@@ -8,9 +8,17 @@
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Default "secondary". Primary is the ink fill — one per view. Danger is the Signal Red fill — destructive, confirmed actions only. */
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  /** sm = 32px (dense toolbars, table rows) · default 40px · lg = 48px */
+  /** sm = 32px, 44px on touch (dense toolbars, table rows) · default 40px, 48px on touch · lg = 48px */
   size?: 'sm' | 'lg';
-  /** Disabled buttons take the surface fill with subtle ink, never a faded opacity. */
+  /** Full width: the primary action at the foot of a compact screen or in a Sheet */
+  block?: boolean;
+  /** Square at the control height; pass the icon as children and always an aria-label */
+  iconOnly?: boolean;
+  /** Keeps the label, adds a spinner and aria-busy, ignores repeat presses without losing focus */
+  busy?: boolean;
+  /** Renders a link with the button's look */
+  href?: string;
+  /** Surface fill with subtle ink, never a faded opacity. A link loses its href and gets aria-disabled. */
   disabled?: boolean;
   children?: React.ReactNode;
 }
@@ -76,8 +84,10 @@ export interface CardProps {
   title?: React.ReactNode;
   /** Hairline-separated footer: actions + meta */
   footer?: React.ReactNode;
-  /** Whole card is one target; hover raises shadow */
+  /** Whole card is one target; hover firms the edge and raises the shadow. No other buttons or links inside. */
   interactive?: boolean;
+  /** Makes the whole card one link (implies interactive) */
+  href?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
@@ -86,7 +96,7 @@ export declare function Card(props: CardProps): JSX.Element;
 // ── Table ──
 /**
  * ACME's workhorse for catalog and order data. Semantic table markup; header band in sentence case;
- * left-align text, right-align numbers (tabular-nums), never center data columns.
+ * left-align text, right-align numbers (tabular-nums), never center data columns. Below 640px, more than three columns becomes a List.
  */
 export interface TableColumn { key: string; label: React.ReactNode; /** Right-aligned tabular numerals */ numeric?: boolean; }
 export interface TableProps {
@@ -95,10 +105,49 @@ export interface TableProps {
   rows?: Record<string, React.ReactNode>[];
   /** Visually hidden accessible name */
   caption?: string;
+  /** Ids of the selected rows */
+  selected?: string[];
+  /** Adds the checkbox column; called with the new list of selected ids */
+  onSelect?: (ids: string[]) => void;
+  /** Row field that holds its unique id. Default "id" */
+  rowId?: string;
+  /** Accessible name of a row's checkbox, e.g. r => 'Select order ' + r.id */
+  rowLabel?: (row: Record<string, React.ReactNode>) => string;
   /** Custom thead/tbody markup instead of columns/rows */
   children?: React.ReactNode;
 }
 export declare function Table(props: TableProps): JSX.Element;
+
+// ── List ──
+/**
+ * The compact-window form of a Table: one row per record, 64px minimum, each row a single target.
+ * Trailing content is at most one Badge or one value; rows that open a screen get a chevron.
+ */
+export interface ListItem {
+  id?: string;
+  /** The record's name — the table's key column */
+  title: React.ReactNode;
+  /** One muted line; join facts with a middle dot */
+  meta?: React.ReactNode;
+  /** One trailing Badge */
+  badge?: React.ReactNode;
+  /** One trailing value in tabular numerals */
+  value?: React.ReactNode;
+  /** The row is a link that opens a screen */
+  href?: string;
+  /** Without href, the row is a button that acts */
+  onClick?: (e: React.MouseEvent) => void;
+}
+export interface ListProps {
+  items?: ListItem[];
+  /** Bordered group inside a padded page: order items, settings */
+  inset?: boolean;
+  /** Accessible name, when no heading titles the list */
+  label?: string;
+  /** Custom li markup instead of items */
+  children?: React.ReactNode;
+}
+export declare function List(props: ListProps): JSX.Element;
 
 // ── Choice ──
 /**
@@ -197,22 +246,49 @@ export declare function Tabs(props: TabsProps): JSX.Element;
 /**
  * Global app bar — full-width, opaque canvas fill capped by a bottom hairline (zero elevation, 56px).
  * Wordmark, then max 5 destinations beside it, then an actions slot pushed right; the current page is ink on surface-hover.
+ * Below 640px the destinations are hidden — a Tabbar carries them.
  */
 export interface TopbarProps {
-  /** Destination labels (max 5) or {label, href} objects */
-  links?: (string | { label: string; href?: string })[];
+  /** Destination labels (max 5) or {label, href, onClick} objects */
+  links?: (string | { label: string; href?: string; onClick?: (e: React.MouseEvent) => void })[];
   /** Label of the current page (gets aria-current="page": ink text on the surface-hover fill) */
   current?: string;
+  /** Pushed screens on phones: a back link in place of the wordmark. label is its accessible name, "Back to orders" */
+  back?: { label: string; href?: string; onClick?: (e: React.MouseEvent) => void };
+  /** The parent's name beside the back link */
+  title?: React.ReactNode;
   /** Actions slot, pushed to the right edge (search, account, at most one small primary) */
   children?: React.ReactNode;
 }
 export declare function Topbar(props: TopbarProps): JSX.Element;
 
+// ── Tabbar ──
+/**
+ * Primary navigation on compact windows — the Topbar's destinations at the bottom edge. Hidden from 640px.
+ * Every item is an icon and a label; destinations only, never actions.
+ */
+export interface TabbarItem {
+  label: string;
+  /** 24px outline icon, 2px round stroke, currentColor, aria-hidden */
+  icon: React.ReactNode;
+  href?: string;
+  onClick?: (e: React.MouseEvent) => void;
+}
+export interface TabbarProps {
+  /** Up to 5, the same destinations as the Topbar */
+  items?: TabbarItem[];
+  /** Label of the current destination (gets aria-current="page": ink with a 2px bar) */
+  current?: string;
+  /** Accessible name of the nav. Default "Primary" */
+  label?: string;
+}
+export declare function Tabbar(props: TabbarProps): JSX.Element;
+
 // ── Modal ──
 /**
  * A modal interrupts — only for destructive confirms, short focused tasks, blocking errors.
- * More than ~4 fields or its own scrollbar → make it a page. One modal at a time.
- * Traps focus, focuses the first field (else the first footer action), closes on Escape, and returns focus on close.
+ * More than ~4 fields or its own scrollbar → make it a page. One modal at a time. On phones, use a Sheet.
+ * A real dialog element: traps focus, focuses the first field (else the first footer action), closes on Escape, and returns focus on close.
  */
 export interface ModalProps {
   open?: boolean;
@@ -220,9 +296,33 @@ export interface ModalProps {
   title?: React.ReactNode;
   /** Right-aligned actions; Cancel (secondary) first, primary/danger rightmost */
   footer?: React.ReactNode;
+  /** Called by Escape, the close button and the backdrop; set open to false here */
   onClose?: () => void;
   /** Set false for destructive confirms — backdrop click must not dismiss */
   dismissOnBackdrop?: boolean;
+  /** Draws the open dialog for mockups and canvases: no top layer, no focus handling */
+  static?: boolean;
   children?: React.ReactNode;
 }
 export declare function Modal(props: ModalProps): JSX.Element;
+
+// ── Sheet ──
+/**
+ * The compact-window form of a Modal: rises from the bottom edge, actions stacked full-width. Centres like a modal from 640px.
+ * A real dialog element with the Modal's focus, Escape and focus-return behaviour. One sheet at a time.
+ */
+export interface SheetProps {
+  open?: boolean;
+  /** Names the action and object: "Cancel order #4416?" Labels the dialog. */
+  title?: React.ReactNode;
+  /** Buttons with size="lg" block. Safe action first, primary/danger last — phones draw the last one on top */
+  footer?: React.ReactNode;
+  /** Called by Escape, a backdrop tap and a drag down; set open to false here */
+  onClose?: () => void;
+  /** Set false for destructive confirms — a backdrop tap or a drag must not dismiss */
+  dismissOnBackdrop?: boolean;
+  /** Draws the open sheet for mockups and canvases: no top layer, no focus handling */
+  static?: boolean;
+  children?: React.ReactNode;
+}
+export declare function Sheet(props: SheetProps): JSX.Element;

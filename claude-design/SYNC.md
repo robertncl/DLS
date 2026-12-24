@@ -15,54 +15,34 @@ template, the token list format the Design System page edits, and JetBrains Mono
 
 | | |
 | --- | --- |
-| Pulled | 2026-11-08 |
-| Artifact version | `1794137871-8f50` |
-| Artifact's own upstream sync | `master@d1665db` (v5.0.0, PR #12), 2026-11-06 — see [github.md](github.md) |
-| Repo at pull time | `master@d1665db` — no upstream drift to push back |
+| Pulled | 2026-12-24 |
+| Artifact version | `1798115032-af64` |
+| Artifact's own upstream sync | `master@42d7348` (v6.0.1, PRs #15 and #16), 2026-12-24 — see [github.md](github.md) |
+| Repo at pull time | `master@42d7348` — no upstream drift to push back |
 
-**Token drift: none.** All 101 tokens the two share resolve to the same values as
-`design-system/tokens/acme.css`; the only differences are notation (`{alias}` vs
-`var()`, hex-alpha vs `rgb()` shadows). `--acme-color-mark` and
-`--acme-color-scrim` exist only here, as recorded under *Local deviations* in
-[github.md](github.md). The component-level a11y fixes listed there (disabled
-states, status icons, focus handling, on-dark wordmark) were ported into
-`design-system/` in v5.1.0, so they are no longer deviations.
+**Token drift: none.** All 136 `--acme-*` properties the two share resolve to the
+same values as `design-system/tokens/acme.css`, and both define the same
+`.acme-*` classes. The only differences are notation (`var()` font aliases,
+hex-alpha vs `rgb()` shadows, `1rem` vs `var(--acme-space-4)` for the base
+gutter) and the dark-slide accent, which is set per element here.
+`--acme-color-mark` and `--acme-color-scrim` exist only here. All of these are
+recorded under *Local deviations* in [github.md](github.md) or are pure notation.
 
-## Upstream drift since the pull
-
-`design-system/` moved to **v6.0.0** (web + mobile) after this pull; the
-mirror and the artifact are still v5.0.0. Not yet in Claude Design:
-
-- Tokens: `--acme-control-sm/md/lg`, `--acme-touch-target`, `--acme-hit-min`,
-  `--acme-input-text`, `--acme-gutter`, `--acme-safe-top/-bottom`; touch
-  density (`@media (pointer: coarse)` / `.acme-touch`); the compact / medium /
-  expanded window classes.
-- Components: tab bar (`.acme-tabbar`), list (`.acme-list`), bottom sheet
-  (`.acme-sheet`), `.acme-btn--block`, `.acme-topbar__title`; buttons, inputs,
-  choices and switches read the control tokens; the top bar uses
-  `--acme-gutter` and drops its destinations below 640 px.
-- Docs: `foundations/platforms.md`, `components/list.md`,
-  `components/sheet.md`; previews `mobile.html` and `sheet.html`.
-
-Push these to the artifact (its `bundle.css`, three new React components, the
-token list), then re-pull here. The mirror's files were left untouched so it
-still matches the artifact byte for byte.
+This pull brought the mirror from v5.0.0 to v6.0.1: the control-size and gutter
+tokens, touch density and window classes, the new `Tabbar`, `List` and `Sheet`
+components, `Modal` as a real `<dialog>`, new props on `Button`, `Card`, `Table`
+and `Topbar`, two platform guideline cards, and a catalog template that works at
+phone width.
 
 ## What was copied
 
 Verbatim from the artifact: `README.md`, `github.md`, `design-system.json`,
-`tokens.json`, `components/**`, `guidelines/**`, `templates/**`, `fonts/**`,
+`tokens.json`, `tokens.css`, `components/**`, `guidelines/**`, `templates/**`, `fonts/**`,
 `assets/Fonts/**`.
 
-**Regenerated, not copied: `tokens.css`.** (Fixed in the artifact too: the
-rebuilt file was published to it on 2026-11-08 as version 14.) The artifact's
-stored `tokens.css` was a
-stale compile from the v2 Clay/Oat palette (dark theme, 8/12/16 radii, the serif
-display face, `@font-face` rules for deleted files) and did not match its own
-`tokens.json`. It was rebuilt here from `tokens.json` with
-[compile-tokens.py](compile-tokens.py), which reproduces the page's output format
-(`--acme-*` properties, `--font-*` stacks for `bundle.css`, a class per text
-style, `@font-face`).
+`tokens.css` is copied too. [compile-tokens.py](compile-tokens.py) reproduces it
+byte for byte from `tokens.json`, which checks that the artifact's stored compile
+is not stale (it was, before 2026-11-08).
 
 Left out on purpose:
 
@@ -83,5 +63,7 @@ Left out on purpose:
 
 1. Read the artifact's `project/` files (the Artifact tool's `read` with `paths`).
 2. Copy the folders listed above over this tree; skip the excluded files.
-3. `python3 claude-design/compile-tokens.py` to rebuild `tokens.css`.
+3. `python3 claude-design/compile-tokens.py`, then `git diff` `tokens.css`: it should
+   match the pulled copy. If not, the artifact's compile is stale or the script
+   needs a new token family.
 4. Compare `tokens.css` with `design-system/tokens/acme.css` and update this record.

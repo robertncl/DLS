@@ -1,6 +1,6 @@
 /* ==========================================================================
    ACME Corp Design Language — components/bundle.css
-   Joined from tokens/acme.css (v5.0.0, robertncl/DLS@d1665db); fonts are
+   Joined from tokens/acme.css (v6.0.1, robertncl/DLS@42d7348); fonts are
    self-hosted via tokens.css @font-face. Colours, spacing, radii, shadows and
    font stacks live in tokens.json (compiled to tokens.css, which loads first);
    this file holds what tokens.json cannot: the type scale, tracking, motion,
@@ -37,6 +37,16 @@
   --acme-tracking-snug: -0.011em;
   --acme-tracking-caps: 0.06em;
 
+  /* Sizing — control heights (--acme-control-*, --acme-touch-target) are in
+     tokens.json at their pointer values; touch density, below, raises them.
+     These two only change with density. */
+  --acme-hit-min: 0px;
+  --acme-input-text: var(--acme-text-sm);
+
+  /* Device safe areas (needs viewport-fit=cover in the page's viewport meta). */
+  --acme-safe-top: env(safe-area-inset-top, 0px);
+  --acme-safe-bottom: env(safe-area-inset-bottom, 0px);
+
   /* Motion — calm and precise; nothing overshoots */
   --acme-duration-fast: 100ms;
   --acme-duration-base: 150ms;
@@ -51,6 +61,33 @@
 /* Light theme only, like the source: no dark theme, no data-theme switch.
    The one dark surface is the deck bookend (.acme-slide--dark), which pins
    its own colours. */
+
+/* Window classes — compact below 640px (phones), medium 640–1023px
+   (tablets, small windows), expanded from 1024px. Only the gutter and the
+   primary navigation change between them. */
+@media (min-width: 640px)  { :root { --acme-gutter: var(--acme-space-6); } }
+@media (min-width: 1024px) { :root { --acme-gutter: var(--acme-space-8); } }
+
+/* Touch density — a thumb needs a bigger target than a pointer. Applied
+   automatically on coarse pointers; add .acme-touch to opt in where the
+   media query can't tell (native webviews, previews). Small controls rise to
+   the 44px minimum, the default control to 48px, choice and switch rows, tabs
+   and navigation links to 44px, and inputs to 16px text so mobile browsers
+   don't zoom on focus. */
+@media (pointer: coarse) {
+  :root {
+    --acme-control-sm: var(--acme-touch-target);
+    --acme-control-md: 3rem;
+    --acme-hit-min: var(--acme-touch-target);
+    --acme-input-text: var(--acme-text-md);
+  }
+}
+.acme-touch {
+  --acme-control-sm: var(--acme-touch-target);
+  --acme-control-md: 3rem;
+  --acme-hit-min: var(--acme-touch-target);
+  --acme-input-text: var(--acme-text-md);
+}
 
 /* --------------------------------------------------------------------------
    2. Base
@@ -89,7 +126,9 @@ a {
   text-underline-offset: 3px;
   transition: color var(--acme-duration-fast) var(--acme-ease-out);
 }
-a:hover { color: var(--acme-color-link-hover); }
+/* :where() keeps this at element weight, so a component worn by a link (a
+   button, the wordmark) keeps its own label colour on hover. */
+a:where(:hover) { color: var(--acme-color-link-hover); }
 
 code, pre {
   font-family: var(--acme-font-mono);
@@ -99,6 +138,21 @@ code, pre {
 :is(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--acme-color-focus);
   outline-offset: 2px;
+  /* No border-radius here: the ring follows the control's own radius, so
+     focus never reshapes a control. */
+}
+
+/* Visually hidden but announced: table captions, icon-button labels. */
+.acme-visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -122,6 +176,8 @@ code, pre {
   color: var(--acme-color-text);
   text-decoration: none;
 }
+/* As a link it is a tap target; as a signature (slides, reports) it isn't. */
+a.acme-wordmark { min-block-size: var(--acme-hit-min); }
 .acme-wordmark__mark {
   display: inline-grid;
   place-items: center;
@@ -132,9 +188,8 @@ code, pre {
   color: var(--acme-color-on-primary);
   letter-spacing: 0;
 }
-/* On a dark ground inside a light page (footers, dark slides): white
-   letters, and the mark lifts to red-500 so it stays a bright 3:1+ shape
-   against Graphite 950 (4.4:1). */
+/* On dark grounds (Graphite 900/950 bands, dark slides): white letters, and
+   the mark lifts to red-500 so it stays a bright 3:1+ shape. */
 .acme-wordmark--on-dark { color: var(--acme-gray-0); }
 .acme-wordmark--on-dark .acme-wordmark__mark { background: var(--acme-red-500); }
 
@@ -146,12 +201,13 @@ code, pre {
   align-items: center;
   justify-content: center;
   gap: var(--acme-space-2);
-  min-height: 2.5rem;
+  min-height: var(--acme-control-md);
   padding: 0 var(--acme-space-4);
   border: 1px solid transparent;
   border-radius: var(--acme-radius-md);
   font: 500 var(--acme-text-sm) / 1 var(--acme-font-sans);
   letter-spacing: var(--acme-tracking-snug);
+  text-decoration: none;
   color: var(--acme-color-text);
   background: transparent;
   white-space: nowrap;
@@ -187,25 +243,53 @@ code, pre {
   box-shadow: var(--acme-shadow-sm);
 }
 .acme-btn--danger:hover { background: var(--acme-color-danger-emphasis-hover); }
-.acme-btn--sm { min-height: 2rem; padding: 0 var(--acme-space-3); font-size: var(--acme-text-xs); }
-.acme-btn--lg { min-height: 3rem; padding: 0 var(--acme-space-5); font-size: var(--acme-text-md); }
-.acme-btn--icon { inline-size: 2rem; padding: 0; }
+.acme-btn--sm { min-height: var(--acme-control-sm); padding: 0 var(--acme-space-3); font-size: var(--acme-text-xs); }
+.acme-btn--lg { min-height: var(--acme-control-lg); padding: 0 var(--acme-space-5); font-size: var(--acme-text-md); }
+/* Full-width: the primary action at the foot of a phone screen or sheet. */
+.acme-btn--block { display: flex; inline-size: 100%; }
+/* Icon-only: square at the control height; always carries an aria-label. */
+.acme-btn--icon { padding: 0; min-inline-size: var(--acme-control-md); }
+.acme-btn--icon.acme-btn--sm { min-inline-size: var(--acme-control-sm); }
+/* Busy: the label stays and a spinner joins it, taking the icon's place if
+   there is one. The turn is opt-in: the reduced-motion collapse in section 2
+   would make a loop strobe, so there the ring simply stands still. */
+.acme-btn[aria-busy="true"] { cursor: progress; }
+.acme-btn[aria-busy="true"] > svg { display: none; }
+.acme-btn[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-block-start-color: currentColor;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .acme-btn[aria-busy="true"]::before { animation: acme-spin calc(var(--acme-duration-deliberate) * 2) linear infinite; }
+}
+@keyframes acme-spin { to { rotate: 1turn; } }
 /* Disabled: readable, not faded — surface fill, subtle ink (4.9:1), no shadow.
-   Local deviation: the repo fades to 45% opacity. */
-.acme-btn:disabled,
-.acme-btn:disabled:hover,
-.acme-btn:disabled:active {
+   A link has no disabled attribute, so aria-disabled takes the same recipe. */
+.acme-btn:is(:disabled, [aria-disabled="true"]) {
   background: var(--acme-color-surface);
   border-color: var(--acme-color-border);
   color: var(--acme-color-text-subtle);
   box-shadow: none;
   cursor: not-allowed;
 }
+/* High contrast flattens both states: a one-colour ring reads as an "O", and
+   only native buttons grey out. System colours put the difference back. */
+@media (forced-colors: active) {
+  .acme-btn[aria-busy="true"]::before { forced-color-adjust: none; border-color: ButtonText; border-block-start-color: ButtonFace; }
+  .acme-btn[aria-disabled="true"] { border-color: GrayText; color: GrayText; }
+}
 
 /* --------------------------------------------------------------------------
    5. Forms
    -------------------------------------------------------------------------- */
-.acme-field { display: grid; gap: var(--acme-space-2); }
+/* align-content: start — beside a taller field, the label and control keep
+   their own heights instead of stretching to match it. */
+.acme-field { display: grid; align-content: start; gap: var(--acme-space-2); }
 .acme-label {
   font-size: var(--acme-text-sm);
   font-weight: 500;
@@ -215,11 +299,11 @@ code, pre {
   color: var(--acme-color-text-subtle);
 }
 .acme-input {
-  min-height: 2.5rem;
+  min-height: var(--acme-control-md);
   padding: 0 var(--acme-space-3);
   border: 1px solid var(--acme-color-border-strong);
   border-radius: var(--acme-radius-md);
-  font: 400 var(--acme-text-sm) / var(--acme-leading-normal) var(--acme-font-sans);
+  font: 400 var(--acme-input-text) / var(--acme-leading-normal) var(--acme-font-sans);
   color: var(--acme-color-text);
   background: var(--acme-color-surface-raised);
   box-shadow: var(--acme-shadow-sm);
@@ -242,6 +326,11 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   display: flex;
   align-items: flex-start;
   gap: var(--acme-space-2);
+  min-block-size: var(--acme-hit-min);
+  /* On touch, pad one line of text up to the minimum: a single line sits
+     centred and a wrapped label still aligns the box to its first line. At
+     pointer density the result is negative, which clamps to no padding. */
+  padding-block: calc((var(--acme-hit-min) - 1lh) / 2);
   font-size: var(--acme-text-sm);
 }
 .acme-choice input {
@@ -255,6 +344,7 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   display: inline-flex;
   align-items: center;
   gap: var(--acme-space-2);
+  min-block-size: var(--acme-hit-min);
   font-size: var(--acme-text-sm);
 }
 .acme-switch input {
@@ -284,6 +374,15 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
 }
 .acme-switch input:checked { background: var(--acme-color-selected); }
 .acme-switch input:checked::before { translate: 1rem 0; }
+/* Disabled: a recessed track and a grey thumb, on or off. The thumb keeps its
+   side, so the setting can still be read. */
+.acme-switch input:disabled {
+  background: var(--acme-color-surface-hover);
+  box-shadow: inset 0 0 0 1px var(--acme-color-border-control);
+  cursor: not-allowed;
+}
+.acme-switch input:disabled::before { background: var(--acme-color-border-strong); box-shadow: none; }
+:is(.acme-choice, .acme-switch):has(input:disabled) { color: var(--acme-color-text-subtle); cursor: not-allowed; }
 
 /* --------------------------------------------------------------------------
    6. Card
@@ -298,10 +397,14 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   overflow: hidden;
 }
 .acme-card--interactive {
+  color: inherit;
+  text-decoration: none;
   transition:
     border-color var(--acme-duration-base) var(--acme-ease-out),
     box-shadow var(--acme-duration-base) var(--acme-ease-out);
 }
+/* As a <button>, drop the native look so it matches a link. */
+button.acme-card--interactive { inline-size: 100%; padding: 0; font: inherit; text-align: start; cursor: pointer; }
 .acme-card--interactive:hover {
   border-color: var(--acme-color-border-control);
   box-shadow: var(--acme-shadow-md);
@@ -400,6 +503,12 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
 .acme-table tbody tr { transition: background-color var(--acme-duration-fast) var(--acme-ease-out); }
 .acme-table tbody tr:hover { background: var(--acme-color-surface); }
 .acme-table .acme-table__num { text-align: end; font-variant-numeric: tabular-nums; }
+/* Selection column: 1px shrinks it to its checkbox. The label takes over the
+   cell's padding, so the whole cell is the target and no row grows to fit it. */
+.acme-table .acme-table__select { inline-size: 1px; padding: 0; }
+.acme-table__select .acme-choice { align-items: center; justify-content: center; min-inline-size: var(--acme-hit-min); padding: var(--acme-space-3); }
+th.acme-table__select .acme-choice { padding-block: var(--acme-space-2); }
+.acme-table__select input { margin: 0; }
 
 /* The sorted column header steps up to ink; the arrow glyph in the markup
    carries the direction. Selected rows take the interaction tint. */
@@ -423,6 +532,7 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   border-block-end: 1px solid var(--acme-color-border);
 }
 .acme-tab {
+  min-block-size: var(--acme-hit-min);
   padding: var(--acme-space-2) 0;
   border: none;
   border-block-end: 2px solid transparent;
@@ -435,6 +545,10 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
     border-color var(--acme-duration-base) var(--acme-ease-out),
     color var(--acme-duration-base) var(--acme-ease-out);
 }
+/* On touch, a zero-height strut widens short labels ("All") to the minimum.
+   A min-inline-size would do that too, but would also let a crowded set
+   shrink tabs below their own text. */
+.acme-tab::before { content: ""; display: block; inline-size: var(--acme-hit-min); }
 .acme-tab:hover { color: var(--acme-color-text); }
 .acme-tab[aria-selected="true"] {
   border-block-end-color: var(--acme-color-text);
@@ -459,8 +573,10 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   display: flex;
   align-items: center;
   gap: var(--acme-space-6);
-  min-block-size: 3.5rem;
-  padding: var(--acme-space-2) var(--acme-space-5);
+  /* 56px below the safe area, whatever it holds. No block padding: controls
+     are centred, and a 48px touch control still fits. */
+  min-block-size: calc(3.5rem + var(--acme-safe-top));
+  padding: var(--acme-safe-top) var(--acme-gutter) 0;
   background: var(--acme-color-canvas);
   border-block-end: 1px solid var(--acme-color-border);
   color: var(--acme-color-text);
@@ -468,7 +584,7 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
 .acme-topbar__nav { display: flex; gap: var(--acme-space-1); }
 .acme-topbar__actions { display: flex; align-items: center; gap: var(--acme-space-2); margin-inline-start: auto; }
 .acme-topbar__link {
-  padding: var(--acme-space-1) var(--acme-space-3);
+  padding: max(var(--acme-space-1), (var(--acme-hit-min) - 1lh) / 2) var(--acme-space-3);
   border-radius: var(--acme-radius-md);
   color: var(--acme-color-text-muted);
   font-size: var(--acme-text-sm);
@@ -483,6 +599,17 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   background: var(--acme-color-surface-hover);
   color: var(--acme-color-text);
 }
+/* Screen title for pushed screens on compact windows (back link + title). */
+.acme-topbar__title {
+  font-size: var(--acme-text-md);
+  font-weight: 600;
+  letter-spacing: var(--acme-tracking-snug);
+}
+/* Compact windows: destinations move to the tab bar (section 15). */
+@media (max-width: 639.98px) {
+  .acme-topbar { gap: var(--acme-space-2); }
+  .acme-topbar__nav { display: none; }
+}
 
 .acme-breadcrumbs {
   display: flex;
@@ -491,28 +618,55 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   font-size: var(--acme-text-sm);
   color: var(--acme-color-text-subtle);
 }
-.acme-breadcrumbs a { color: var(--acme-color-text-muted); text-decoration: none; }
+.acme-breadcrumbs a {
+  position: relative;
+  padding-block: calc((var(--acme-hit-min) - 1lh) / 2);
+  color: var(--acme-color-text-muted);
+  text-decoration: none;
+}
+/* On touch, a short crumb ("Home") is tappable past its own text, out to the
+   minimum. Nothing is widened, so the gaps between crumbs stay even. */
+.acme-breadcrumbs a::before { content: ""; position: absolute; inset-block: 0; inset-inline: min(0px, (100% - var(--acme-hit-min)) / 2); }
 .acme-breadcrumbs a:hover { color: var(--acme-color-text); text-decoration: underline; }
 .acme-breadcrumbs [aria-current="page"] { color: var(--acme-color-text); font-weight: 500; }
 
 /* --------------------------------------------------------------------------
    12. Modal
    -------------------------------------------------------------------------- */
+/* Modals and sheets are built on <dialog>: the panel class goes on the
+   element itself, so it resets the browser's dialog padding and text colour,
+   and ::backdrop draws the scrim. The -backdrop wrappers are for static
+   renderings, where there is no top layer. */
+.acme-modal-backdrop,
+.acme-sheet-backdrop,
+.acme-modal::backdrop,
+.acme-sheet::backdrop { background: var(--acme-color-scrim, rgb(11 13 16 / 0.45)); }
+/* Keep the page behind from scrolling: contained scrolling needs a scroll
+   container, and ::backdrop isn't one until it hides its overflow. */
+.acme-modal::backdrop,
+.acme-sheet::backdrop { overflow: hidden; overscroll-behavior: contain; }
+
 .acme-modal-backdrop {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
   padding: var(--acme-space-5);
-  background: var(--acme-color-scrim);
 }
 .acme-modal {
   inline-size: min(28rem, 100%);
+  max-block-size: calc(100dvh - 2 * var(--acme-space-5));
+  margin: auto;
+  padding: 0;
   border: 1px solid var(--acme-color-border);
   border-radius: var(--acme-radius-xl);
+  color: var(--acme-color-text);
   background: var(--acme-color-surface-raised);
   box-shadow: var(--acme-shadow-lg);
-  overflow: hidden;
+  /* Scrolls rather than clips when text is enlarged or the window is short,
+     so the footer actions can always be reached. */
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 .acme-modal__header {
   display: flex;
@@ -760,4 +914,168 @@ textarea.acme-input { padding: var(--acme-space-2) var(--acme-space-3); min-heig
   * { box-shadow: none !important; }
   .acme-figure, .acme-callout, .acme-card, table { break-inside: avoid; }
   .acme-doc { max-inline-size: none; }
+}
+
+/* --------------------------------------------------------------------------
+   15. Tab bar
+   Primary navigation on compact windows: the top bar's destinations, at the
+   bottom edge where a thumb reaches. Hidden from 640px, where the top bar
+   shows them instead — one markup serves both.
+   -------------------------------------------------------------------------- */
+.acme-tabbar {
+  position: sticky;
+  inset-block-end: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding-block-end: var(--acme-safe-bottom);
+  background: var(--acme-color-canvas);
+  border-block-start: 1px solid var(--acme-color-border);
+}
+.acme-tabbar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--acme-space-1);
+  min-block-size: 3.5rem;
+  color: var(--acme-color-text-muted);
+  font-size: var(--acme-text-xs);
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: inset 0 2px 0 transparent;
+  transition: color var(--acme-duration-base) var(--acme-ease-out);
+}
+.acme-tabbar__item svg { inline-size: 1.5rem; block-size: 1.5rem; flex: none; }
+.acme-tabbar__item:hover { color: var(--acme-color-text); }
+.acme-tabbar__item[aria-current="page"] {
+  color: var(--acme-color-text);
+  box-shadow: inset 0 2px 0 var(--acme-color-text);
+}
+/* Items run to the window's edges: draw the focus ring inside, or it's cut. */
+.acme-tabbar__item:focus-visible { outline-offset: -2px; }
+@media (min-width: 640px) { .acme-tabbar { display: none; } }
+
+/* --------------------------------------------------------------------------
+   16. List
+   The compact-window form of a table: one row per record, 64px minimum,
+   the whole row one target.
+   -------------------------------------------------------------------------- */
+.acme-list { list-style: none; margin: 0; padding: 0; }
+.acme-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--acme-space-3);
+  min-block-size: 4rem;
+  padding: var(--acme-space-2) var(--acme-gutter);
+  border-block-end: 1px solid var(--acme-color-border);
+  color: var(--acme-color-text);
+  text-decoration: none;
+  transition: background-color var(--acme-duration-fast) var(--acme-ease-out);
+}
+/* A row that acts is a <button>: drop the native look so it matches a link. */
+button.acme-list__row {
+  inline-size: 100%;
+  border-block-start: 0;
+  border-inline: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+:is(a, button).acme-list__row:hover { background: var(--acme-color-surface); color: var(--acme-color-text); }
+/* Rows run edge to edge: draw the focus ring inside, or it's cut. */
+.acme-list__row:focus-visible { outline-offset: -2px; }
+.acme-list__body { display: grid; flex: 1; min-inline-size: 0; }
+.acme-list__title { font-size: var(--acme-text-md); font-weight: 500; }
+.acme-list__meta { font-size: var(--acme-text-sm); color: var(--acme-color-text-muted); }
+.acme-list__value { font-size: var(--acme-text-md); font-variant-numeric: tabular-nums; }
+.acme-list__chevron { flex: none; inline-size: 1.25rem; block-size: 1.25rem; color: var(--acme-color-text-subtle); }
+/* Inset: a bordered group inside a padded page (order items, settings). */
+.acme-list--inset {
+  border: 1px solid var(--acme-color-border);
+  border-radius: var(--acme-radius-lg);
+  background: var(--acme-color-surface-raised);
+  box-shadow: var(--acme-shadow-sm);
+  overflow: hidden;
+}
+.acme-list--inset .acme-list__row { padding-inline: var(--acme-space-4); }
+.acme-list--inset > :last-child > .acme-list__row,
+.acme-list--inset > .acme-list__row:last-child { border-block-end: 0; }
+/* The end rows round with the group, so the focus ring keeps its corners. */
+.acme-list--inset > :first-child > .acme-list__row,
+.acme-list--inset > .acme-list__row:first-child {
+  border-start-start-radius: calc(var(--acme-radius-lg) - 1px);
+  border-start-end-radius: calc(var(--acme-radius-lg) - 1px);
+}
+.acme-list--inset > :last-child > .acme-list__row,
+.acme-list--inset > .acme-list__row:last-child {
+  border-end-start-radius: calc(var(--acme-radius-lg) - 1px);
+  border-end-end-radius: calc(var(--acme-radius-lg) - 1px);
+}
+
+/* --------------------------------------------------------------------------
+   17. Bottom sheet
+   The compact-window form of a modal: rises from the bottom edge, actions
+   stacked full-width. From 640px it centres and reads as a modal. The scrim
+   is shared with the modal (section 12).
+   -------------------------------------------------------------------------- */
+.acme-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-items: end;
+}
+.acme-sheet {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: 90dvh;
+  margin: auto 0 0;
+  padding: 0 0 var(--acme-safe-bottom);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--acme-color-border);
+  border-block-end: 0;
+  border-radius: var(--acme-radius-xl) var(--acme-radius-xl) 0 0;
+  color: var(--acme-color-text);
+  background: var(--acme-color-surface-raised);
+  box-shadow: var(--acme-shadow-lg);
+}
+.acme-sheet__handle {
+  inline-size: 2.25rem;
+  block-size: 4px;
+  margin: var(--acme-space-2) auto 0;
+  border-radius: var(--acme-radius-full);
+  background: var(--acme-color-border-control);
+}
+.acme-sheet__title { font-size: var(--acme-text-lg); margin: 0; padding: var(--acme-space-3) var(--acme-space-4) 0; }
+.acme-sheet__body { padding: var(--acme-space-1) var(--acme-space-4) var(--acme-space-4); color: var(--acme-color-text-muted); font-size: var(--acme-text-sm); }
+.acme-sheet__body p:last-child { margin: 0; }
+/* The markup matches the modal's: safe action first, primary or danger last.
+   So the order reads correctly from 640px, and a <dialog> opens with focus on
+   the safe action. On compact windows the stack is reversed to put the primary
+   action on top; reading-flow keeps Tab in step where browsers support it. */
+.acme-sheet__footer {
+  display: flex;
+  flex-direction: column-reverse;
+  reading-flow: flex-visual;
+  gap: var(--acme-space-2);
+  padding: var(--acme-space-4);
+  border-block-start: 1px solid var(--acme-color-border);
+  background: var(--acme-color-surface);
+}
+@media (min-width: 640px) {
+  .acme-sheet-backdrop { place-items: center; padding: var(--acme-space-5); }
+  .acme-sheet {
+    inline-size: min(28rem, 100%);
+    margin: auto;
+    padding-block-end: 0;
+    border-block-end: 1px solid var(--acme-color-border);
+    border-radius: var(--acme-radius-xl);
+  }
+  .acme-sheet__handle { display: none; }
+  .acme-sheet__title { padding: var(--acme-space-5) var(--acme-space-6) 0; }
+  .acme-sheet__body { padding: var(--acme-space-2) var(--acme-space-6) var(--acme-space-5); }
+  .acme-sheet__footer { flex-direction: row; justify-content: flex-end; padding: var(--acme-space-4) var(--acme-space-6); }
+  .acme-sheet__footer .acme-btn--block { inline-size: auto; }
 }

@@ -8,8 +8,10 @@ export interface CardProps {
   title?: React.ReactNode;
   /** Hairline-separated footer: actions + meta */
   footer?: React.ReactNode;
-  /** Whole card is one target; hover raises shadow */
+  /** Whole card is one target; hover firms the edge and raises the shadow. No other buttons or links inside. */
   interactive?: boolean;
+  /** Makes the whole card one link (implies interactive) */
+  href?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
 }
