@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compile claude-design/tokens.json (the Claude Design list format) to tokens.css.
 
-Mirrors the output the Design System page produces: colour, shadow, spacing and
-radius custom properties, the --font-* stacks that components/bundle.css reads,
+Mirrors the output the Design System page produces: colour, shadow, spacing,
+radius and control-size custom properties, the --font-* stacks that components/bundle.css reads,
 one class per text style, and an @font-face per self-hosted font file.
 
 Usage: python3 claude-design/compile-tokens.py [tokens.json] [tokens.css]
@@ -31,13 +31,14 @@ def props(tokens):
 themes = [th["id"] for th in t["color"].get("themes", [])] or ["light"]
 selector = ", ".join([":root"] + [f'[data-theme="{th}"]' for th in themes])
 
-lines = ["/* ACME Design System — generated from tokens.json by compile-tokens.py */"]
+lines = ["/* ACME Design System — generated from tokens.json */"]
 lines += [selector + " {"]
 lines += props(t["color"]["tokens"])
 lines += props(t["shadow"]["tokens"])
 lines += ["}", ":root {"]
 lines += props(t["spacing"]["tokens"])
 lines += props(t["radius"]["tokens"])
+lines += props(t.get("size", {}).get("tokens", []))
 for family, stack in t["type"]["families"].items():
     lines.append(f"  --font-{family}: {stack};")
 lines.append("}")

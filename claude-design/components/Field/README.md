@@ -10,3 +10,5 @@ Field wrapper — label above control, help/error below. Wrap every Input/Select
 ```
 
 The field wires its single child: it gives the control an id (or uses `htmlFor`), points the label at it, links the help or error text with aria-describedby, and marks it invalid when `error` is set.
+
+Fields side by side align at the top: help text, an error or a textarea in one never stretches its neighbour.

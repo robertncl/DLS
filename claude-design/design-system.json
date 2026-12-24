@@ -43,8 +43,8 @@
   "title": "ACME Design System",
   "lastChange": {
     "by": "Robert",
-    "at": "2026-11-06T12:10:00Z",
-    "via": "GitHub · robertncl/DLS@d1665db",
-    "note": "Re-synced to v5.0.0 (PR #12, master): Graphite base, ink primary, Blue interaction, Green/Amber status, Inter only; Crimson ramp, danger-emphasis-active and the serif display face removed"
+    "at": "2026-12-24T12:22:52Z",
+    "via": "GitHub · robertncl/DLS@42d7348",
+    "note": "Re-synced to v6.0.1 (PRs #15, #16): web and mobile. Added control-size and gutter tokens, touch density, Tabbar, List and Sheet; Modal is a real dialog"
   }
 }

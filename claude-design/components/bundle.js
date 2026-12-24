@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"ACMEDesignSystem_739be1","components":[{"name":"Button","sourcePath":"components/actions/Button.jsx"},{"name":"Wordmark","sourcePath":"components/brand/Wordmark.jsx"},{"name":"Alert","sourcePath":"components/display/Alert.jsx"},{"name":"Badge","sourcePath":"components/display/Badge.jsx"},{"name":"Card","sourcePath":"components/display/Card.jsx"},{"name":"Table","sourcePath":"components/display/Table.jsx"},{"name":"Choice","sourcePath":"components/forms/Choice.jsx"},{"name":"Field","sourcePath":"components/forms/Field.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"Select","sourcePath":"components/forms/Select.jsx"},{"name":"Switch","sourcePath":"components/forms/Switch.jsx"},{"name":"Textarea","sourcePath":"components/forms/Textarea.jsx"},{"name":"Breadcrumbs","sourcePath":"components/navigation/Breadcrumbs.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Topbar","sourcePath":"components/navigation/Topbar.jsx"},{"name":"Modal","sourcePath":"components/overlay/Modal.jsx"}],"sourceHashes":{"components/actions/Button.jsx":"3549ee5e9e12","components/brand/Wordmark.jsx":"e414bf9f640e","components/display/Alert.jsx":"b30f894c690e","components/display/Badge.jsx":"1ce1faaae73b","components/display/Card.jsx":"396448c02533","components/display/Table.jsx":"9c6d3bb9f89f","components/forms/Choice.jsx":"0e5c5c883e43","components/forms/Field.jsx":"34b264d43c87","components/forms/Input.jsx":"a89af1f8b786","components/forms/Select.jsx":"730218c777a2","components/forms/Switch.jsx":"1436c0df8246","components/forms/Textarea.jsx":"8db51ce9bc53","components/navigation/Breadcrumbs.jsx":"036d727f9ee9","components/navigation/Tabs.jsx":"6497e4a7e676","components/navigation/Topbar.jsx":"3c7b98b937a1","components/overlay/Modal.jsx":"5d97745d868d"},"inlinedExternals":[],"unexposedExports":[]} */
+/* @ds-bundle: {"format":4,"namespace":"ACMEDesignSystem_739be1","components":[{"name":"Button","sourcePath":"components/actions/Button.jsx"},{"name":"Wordmark","sourcePath":"components/brand/Wordmark.jsx"},{"name":"Alert","sourcePath":"components/display/Alert.jsx"},{"name":"Badge","sourcePath":"components/display/Badge.jsx"},{"name":"Card","sourcePath":"components/display/Card.jsx"},{"name":"Table","sourcePath":"components/display/Table.jsx"},{"name":"List","sourcePath":"components/display/List.jsx"},{"name":"Choice","sourcePath":"components/forms/Choice.jsx"},{"name":"Field","sourcePath":"components/forms/Field.jsx"},{"name":"Input","sourcePath":"components/forms/Input.jsx"},{"name":"Select","sourcePath":"components/forms/Select.jsx"},{"name":"Switch","sourcePath":"components/forms/Switch.jsx"},{"name":"Textarea","sourcePath":"components/forms/Textarea.jsx"},{"name":"Breadcrumbs","sourcePath":"components/navigation/Breadcrumbs.jsx"},{"name":"Tabs","sourcePath":"components/navigation/Tabs.jsx"},{"name":"Topbar","sourcePath":"components/navigation/Topbar.jsx"},{"name":"Tabbar","sourcePath":"components/navigation/Tabbar.jsx"},{"name":"Modal","sourcePath":"components/overlay/Modal.jsx"},{"name":"Sheet","sourcePath":"components/overlay/Sheet.jsx"}],"sourceHashes":{"components/actions/Button.jsx":"8c1182d6ae90","components/brand/Wordmark.jsx":"e414bf9f640e","components/display/Alert.jsx":"b30f894c690e","components/display/Badge.jsx":"1ce1faaae73b","components/display/Card.jsx":"5969a9e5da2b","components/display/Table.jsx":"cdecfd39c4b2","components/display/List.jsx":"b4d8f30a06be","components/forms/Choice.jsx":"0e5c5c883e43","components/forms/Field.jsx":"34b264d43c87","components/forms/Input.jsx":"a89af1f8b786","components/forms/Select.jsx":"730218c777a2","components/forms/Switch.jsx":"1436c0df8246","components/forms/Textarea.jsx":"8db51ce9bc53","components/navigation/Breadcrumbs.jsx":"036d727f9ee9","components/navigation/Tabs.jsx":"6497e4a7e676","components/navigation/Topbar.jsx":"bc47c096a964","components/navigation/Tabbar.jsx":"53821418871b","components/overlay/useDialog.jsx":"99e90f073538","components/overlay/Modal.jsx":"b201b199f91c","components/overlay/Sheet.jsx":"8bec3323c7ba"},"inlinedExternals":[],"unexposedExports":[]} */
 
 (() => {
 
@@ -13,14 +13,41 @@ try { (() => {
 function Button({
   variant = 'secondary',
   size,
+  block = false,
+  iconOnly = false,
+  busy = false,
+  href,
+  disabled = false,
   className = '',
+  onClick,
   children,
   ...rest
 }) {
-  const cls = ['acme-btn', 'acme-btn--' + variant, size ? 'acme-btn--' + size : '', className].filter(Boolean).join(' ');
+  const cls = ['acme-btn', 'acme-btn--' + variant, size ? 'acme-btn--' + size : '', block ? 'acme-btn--block' : '', iconOnly ? 'acme-btn--icon' : '', className].filter(Boolean).join(' ');
+  // Busy ignores repeat presses here instead of using `disabled`, which would drop keyboard focus.
+  const press = busy ? e => e.preventDefault() : onClick;
+  if (href !== undefined) {
+    // A link has no disabled attribute: it loses its href and says so.
+    const target = disabled ? {
+      role: 'link',
+      'aria-disabled': true
+    } : {
+      href,
+      onClick: press
+    };
+    return /*#__PURE__*/React.createElement("a", {
+      className: cls,
+      "aria-busy": busy || undefined,
+      ...rest,
+      ...target
+    }, children);
+  }
   return /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: cls,
+    disabled: disabled,
+    "aria-busy": busy || undefined,
+    onClick: press,
     ...rest
   }, children);
 }
@@ -172,12 +199,16 @@ function Card({
   title,
   footer,
   interactive = false,
+  href,
   style,
   children,
   ...rest
 }) {
-  return /*#__PURE__*/React.createElement("article", {
-    className: 'acme-card' + (interactive ? ' acme-card--interactive' : ''),
+  // With href the whole card is one link; otherwise it is an article.
+  const Tag = href !== undefined ? 'a' : 'article';
+  return /*#__PURE__*/React.createElement(Tag, {
+    className: 'acme-card' + (interactive || href !== undefined ? ' acme-card--interactive' : ''),
+    href: href,
     style: style,
     ...rest
   }, media !== undefined && /*#__PURE__*/React.createElement("div", {
@@ -195,44 +226,134 @@ Object.assign(__ds_scope, { Card });
 
 // components/display/Table.jsx
 try { (() => {
-const VISUALLY_HIDDEN = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  padding: 0,
-  margin: -1,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-  border: 0
-};
 function Table({
   columns,
   rows,
   caption,
+  selected,
+  onSelect,
+  rowId = 'id',
+  rowLabel,
   children
 }) {
   const cap = caption && /*#__PURE__*/React.createElement("caption", {
-    style: VISUALLY_HIDDEN
+    className: "acme-visually-hidden"
   }, caption);
   if (children) return /*#__PURE__*/React.createElement("table", {
     className: "acme-table"
   }, cap, children);
+  const cols = columns || [];
+  const data = rows || [];
+  const selectable = typeof onSelect === 'function';
+  const picked = selected || [];
+  const ids = data.map(r => r[rowId]);
+  const count = ids.filter(id => picked.includes(id)).length;
+  const all = ids.length > 0 && count === ids.length;
+  const toggle = id => onSelect(picked.includes(id) ? picked.filter(p => p !== id) : [...picked, id]);
+  // Select-all touches only the rows shown; a selection held on another page stays.
+  const toggleAll = () => onSelect(all ? picked.filter(p => !ids.includes(p)) : [...picked, ...ids.filter(id => !picked.includes(id))]);
+  const box = (label, checked, onChange, mixed) => /*#__PURE__*/React.createElement("label", {
+    className: "acme-choice"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: checked,
+    onChange: onChange,
+    ref: el => {
+      if (el) el.indeterminate = !!mixed;
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "acme-visually-hidden"
+  }, label));
   return /*#__PURE__*/React.createElement("table", {
     className: "acme-table"
-  }, cap, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, (columns || []).map(c => /*#__PURE__*/React.createElement("th", {
+  }, cap, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, selectable && /*#__PURE__*/React.createElement("th", {
+    scope: "col",
+    className: "acme-table__select"
+  }, box('Select all', all, toggleAll, count > 0 && !all)), cols.map(c => /*#__PURE__*/React.createElement("th", {
     key: c.key,
     scope: "col",
     className: c.numeric ? 'acme-table__num' : undefined
-  }, c.label)))), /*#__PURE__*/React.createElement("tbody", null, (rows || []).map((r, i) => /*#__PURE__*/React.createElement("tr", {
-    key: i
-  }, (columns || []).map(c => /*#__PURE__*/React.createElement("td", {
-    key: c.key,
-    className: c.numeric ? 'acme-table__num' : undefined
-  }, r[c.key]))))));
+  }, c.label)))), /*#__PURE__*/React.createElement("tbody", null, data.map((r, i) => {
+    const on = selectable && picked.includes(ids[i]);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: selectable ? ids[i] : i,
+      "aria-selected": selectable ? on : undefined
+    }, selectable && /*#__PURE__*/React.createElement("td", {
+      className: "acme-table__select"
+    }, box(rowLabel ? rowLabel(r) : 'Select ' + ids[i], on, () => toggle(ids[i]))), cols.map(c => /*#__PURE__*/React.createElement("td", {
+      key: c.key,
+      className: c.numeric ? 'acme-table__num' : undefined
+    }, r[c.key])));
+  })));
 }
 Object.assign(__ds_scope, { Table });
 })(); } catch (e) { __ds_ns.__errors.push({ path: "components/display/Table.jsx", error: String((e && e.message) || e) }); }
+
+// components/display/List.jsx
+try { (() => {
+function Chevron() {
+  return /*#__PURE__*/React.createElement("svg", {
+    className: "acme-list__chevron",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true",
+    focusable: "false"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "m9 18 6-6-6-6"
+  }));
+}
+function List({
+  items = [],
+  inset = false,
+  label,
+  className = '',
+  children,
+  ...rest
+}) {
+  const cls = ['acme-list', inset ? 'acme-list--inset' : '', className].filter(Boolean).join(' ');
+  return /*#__PURE__*/React.createElement("ul", {
+    className: cls,
+    role: "list",
+    "aria-label": label,
+    ...rest
+  }, children || items.map((it, i) => {
+    const key = it.id ?? i;
+    const inner = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      className: "acme-list__body"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "acme-list__title"
+    }, it.title), it.meta && /*#__PURE__*/React.createElement("span", {
+      className: "acme-list__meta"
+    }, it.meta)), it.badge, it.value !== undefined && /*#__PURE__*/React.createElement("span", {
+      className: "acme-list__value"
+    }, it.value));
+    // One target per row: a link if it opens a screen, a button if it acts, plain content otherwise.
+    if (it.href !== undefined) return /*#__PURE__*/React.createElement("li", {
+      key: key
+    }, /*#__PURE__*/React.createElement("a", {
+      className: "acme-list__row",
+      href: it.href,
+      onClick: it.onClick
+    }, inner, /*#__PURE__*/React.createElement(Chevron, null)));
+    if (it.onClick) return /*#__PURE__*/React.createElement("li", {
+      key: key
+    }, /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      className: "acme-list__row",
+      onClick: it.onClick
+    }, inner));
+    return /*#__PURE__*/React.createElement("li", {
+      key: key,
+      className: "acme-list__row"
+    }, inner);
+  }));
+}
+Object.assign(__ds_scope, { List });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/display/List.jsx", error: String((e && e.message) || e) }); }
 
 // components/forms/Choice.jsx
 try { (() => {
@@ -456,11 +577,33 @@ try { (() => {
 function Topbar({
   links = [],
   current,
+  back,
+  title,
   children
 }) {
   return /*#__PURE__*/React.createElement("header", {
     className: "acme-topbar"
-  }, /*#__PURE__*/React.createElement(__ds_scope.Wordmark, null), /*#__PURE__*/React.createElement("nav", {
+  }, back ? /*#__PURE__*/React.createElement("a", {
+    className: "acme-btn acme-btn--ghost acme-btn--icon",
+    href: back.href || '#',
+    "aria-label": back.label,
+    onClick: back.onClick
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "20",
+    height: "20",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: "2",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": "true",
+    focusable: "false"
+  }, /*#__PURE__*/React.createElement("path", {
+    d: "m15 18-6-6 6-6"
+  }))) : /*#__PURE__*/React.createElement(__ds_scope.Wordmark, null), title && /*#__PURE__*/React.createElement("span", {
+    className: "acme-topbar__title"
+  }, title), links.length > 0 && /*#__PURE__*/React.createElement("nav", {
     className: "acme-topbar__nav",
     "aria-label": "Primary"
   }, links.map(l => {
@@ -470,6 +613,7 @@ function Topbar({
       key: label,
       className: "acme-topbar__link",
       href: href,
+      onClick: l.onClick,
       "aria-current": label === current ? 'page' : undefined
     }, label);
   })), children && /*#__PURE__*/React.createElement("div", {
@@ -479,72 +623,126 @@ function Topbar({
 Object.assign(__ds_scope, { Topbar });
 })(); } catch (e) { __ds_ns.__errors.push({ path: "components/navigation/Topbar.jsx", error: String((e && e.message) || e) }); }
 
+// components/navigation/Tabbar.jsx
+try { (() => {
+function Tabbar({
+  items = [],
+  current,
+  label = 'Primary',
+  className = '',
+  ...rest
+}) {
+  return /*#__PURE__*/React.createElement("nav", {
+    className: ('acme-tabbar ' + className).trim(),
+    "aria-label": label,
+    ...rest
+  }, items.map(it => /*#__PURE__*/React.createElement("a", {
+    key: it.label,
+    className: "acme-tabbar__item",
+    href: it.href || '#',
+    onClick: it.onClick,
+    "aria-current": it.label === current ? 'page' : undefined
+  }, it.icon, it.label)));
+}
+Object.assign(__ds_scope, { Tabbar });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/navigation/Tabbar.jsx", error: String((e && e.message) || e) }); }
+
+// components/overlay/useDialog.jsx
+try { (() => {
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+// Shared by Modal and Sheet. Opens a real <dialog> with showModal(), so the focus trap, Esc and
+// top-layer stacking come from the browser; adds initial focus, backdrop dismissal and focus return.
+function useDialog({
+  open,
+  isStatic,
+  onClose,
+  dismissOnBackdrop,
+  body,
+  footer
+}) {
+  const ref = React.useRef(null);
+  const live = React.useRef({});
+  live.current = {
+    onClose,
+    dismissOnBackdrop
+  };
+  React.useLayoutEffect(() => {
+    const box = ref.current;
+    if (!open || isStatic || !box) return undefined;
+    const prev = document.activeElement;
+    const close = () => {
+      if (live.current.onClose) live.current.onClose();
+    };
+    const outside = e => {
+      const r = box.getBoundingClientRect();
+      return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+    };
+    let pressedOutside = false;
+    const onDown = e => {
+      pressedOutside = outside(e);
+    };
+    const onClick = e => {
+      if (pressedOutside && outside(e) && live.current.dismissOnBackdrop) close();
+    };
+    // The parent owns `open`: Esc asks it to close instead of closing underneath it.
+    const onCancel = e => {
+      if (e.target === box) {
+        e.preventDefault();
+        close();
+      }
+    };
+    const onClosed = e => {
+      if (e.target === box) close();
+    };
+    box.showModal();
+    // Initial focus: the first field or control in the body, else the first (safe) footer action, else the dialog.
+    const find = sel => {
+      const el = box.querySelector(sel);
+      return el && el.querySelector(FOCUSABLE);
+    };
+    (find(body) || find(footer) || box).focus();
+    box.addEventListener('pointerdown', onDown);
+    box.addEventListener('click', onClick);
+    box.addEventListener('cancel', onCancel);
+    box.addEventListener('close', onClosed);
+    return () => {
+      box.removeEventListener('pointerdown', onDown);
+      box.removeEventListener('click', onClick);
+      box.removeEventListener('cancel', onCancel);
+      box.removeEventListener('close', onClosed);
+      if (box.open) box.close();
+      if (prev && prev.focus) prev.focus();
+    };
+  }, [open, isStatic]);
+  return ref;
+}
+Object.assign(__ds_scope, { useDialog });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/overlay/useDialog.jsx", error: String((e && e.message) || e) }); }
+
 // components/overlay/Modal.jsx
 try { (() => {
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 function Modal({
   open = true,
   title,
   footer,
   onClose,
   dismissOnBackdrop = true,
+  static: isStatic = false,
   children
 }) {
   const titleId = 'acme-modal' + React.useId().replace(/:/g, '') + '-title';
-  const ref = React.useRef(null);
-  const closeRef = React.useRef(onClose);
-  closeRef.current = onClose;
-  React.useEffect(() => {
-    if (!open || !ref.current) return undefined;
-    const prev = document.activeElement;
-    const box = ref.current;
-    // Initial focus: the first field, else the safe (non-destructive) first action, else the dialog.
-    const first = box.querySelector('.acme-modal__body ' + FOCUSABLE) || box.querySelector('.acme-modal__footer ' + FOCUSABLE) || box;
-    first.focus();
-    const onKey = e => {
-      if (e.key === 'Escape' && closeRef.current) {
-        e.stopPropagation();
-        closeRef.current();
-        return;
-      }
-      if (e.key !== 'Tab') return;
-      const items = Array.from(box.querySelectorAll(FOCUSABLE));
-      if (!items.length) {
-        e.preventDefault();
-        return;
-      }
-      const a = items[0],
-        z = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === a) {
-        e.preventDefault();
-        z.focus();
-      } else if (!e.shiftKey && document.activeElement === z) {
-        e.preventDefault();
-        a.focus();
-      }
-    };
-    box.addEventListener('keydown', onKey);
-    return () => {
-      box.removeEventListener('keydown', onKey);
-      if (prev && prev.focus) prev.focus();
-    };
-  }, [open]);
+  const ref = __ds_scope.useDialog({
+    open,
+    isStatic,
+    onClose,
+    dismissOnBackdrop,
+    body: '.acme-modal__body',
+    footer: '.acme-modal__footer'
+  });
   if (!open) return null;
-  return /*#__PURE__*/React.createElement("div", {
-    className: "acme-modal-backdrop",
-    onClick: dismissOnBackdrop && onClose ? e => {
-      if (e.target === e.currentTarget) onClose();
-    } : undefined
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "acme-modal",
-    role: "dialog",
-    "aria-modal": "true",
-    "aria-labelledby": title ? titleId : undefined,
-    tabIndex: -1,
-    ref: ref
-  }, /*#__PURE__*/React.createElement("div", {
+  const panel = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "acme-modal__header"
-  }, /*#__PURE__*/React.createElement("h3", {
+  }, /*#__PURE__*/React.createElement("h2", {
     className: "acme-modal__title",
     id: titleId
   }, title), onClose && /*#__PURE__*/React.createElement("button", {
@@ -570,10 +768,102 @@ function Modal({
     className: "acme-modal__body"
   }, children), footer && /*#__PURE__*/React.createElement("div", {
     className: "acme-modal__footer"
-  }, footer)));
+  }, footer));
+  // Static rendering: a picture of the dialog for mockups and previews, with no top layer and no focus handling.
+  if (isStatic) return /*#__PURE__*/React.createElement("div", {
+    className: "acme-modal-backdrop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "acme-modal",
+    role: "dialog",
+    "aria-labelledby": title ? titleId : undefined
+  }, panel));
+  return /*#__PURE__*/React.createElement("dialog", {
+    className: "acme-modal",
+    "aria-labelledby": title ? titleId : undefined,
+    ref: ref
+  }, panel);
 }
 Object.assign(__ds_scope, { Modal });
 })(); } catch (e) { __ds_ns.__errors.push({ path: "components/overlay/Modal.jsx", error: String((e && e.message) || e) }); }
+
+// components/overlay/Sheet.jsx
+try { (() => {
+const DISMISS_AT = 80; // px dragged down before letting go closes the sheet
+function Sheet({
+  open = true,
+  title,
+  footer,
+  onClose,
+  dismissOnBackdrop = true,
+  static: isStatic = false,
+  children
+}) {
+  const titleId = 'acme-sheet' + React.useId().replace(/:/g, '') + '-title';
+  const ref = __ds_scope.useDialog({
+    open,
+    isStatic,
+    onClose,
+    dismissOnBackdrop,
+    body: '.acme-sheet__body',
+    footer: '.acme-sheet__footer'
+  });
+  const from = React.useRef(null);
+  if (!open) return null;
+  // The handle and title drag the sheet down on compact windows, where it sits on the bottom edge.
+  // A sheet that ignores backdrop taps ignores the drag too.
+  const canDrag = !isStatic && dismissOnBackdrop && !!onClose;
+  const settle = () => {
+    from.current = null;
+    if (ref.current) ref.current.style.translate = '';
+  };
+  const drag = canDrag ? {
+    style: {
+      touchAction: 'none'
+    },
+    onPointerDown: e => {
+      if (e.button !== 0 || window.matchMedia('(min-width: 640px)').matches) return;
+      from.current = e.clientY;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: e => {
+      if (from.current !== null) ref.current.style.translate = '0 ' + Math.max(0, e.clientY - from.current) + 'px';
+    },
+    onPointerUp: e => {
+      const far = from.current !== null && e.clientY - from.current > DISMISS_AT;
+      settle();
+      if (far) onClose();
+    },
+    onPointerCancel: settle
+  } : null;
+  const panel = /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    ...drag
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "acme-sheet__handle",
+    "aria-hidden": "true"
+  }), /*#__PURE__*/React.createElement("h2", {
+    className: "acme-sheet__title",
+    id: titleId
+  }, title)), /*#__PURE__*/React.createElement("div", {
+    className: "acme-sheet__body"
+  }, children), footer && /*#__PURE__*/React.createElement("div", {
+    className: "acme-sheet__footer"
+  }, footer));
+  // Static rendering: a picture of the sheet for mockups and previews, with no top layer and no focus handling.
+  if (isStatic) return /*#__PURE__*/React.createElement("div", {
+    className: "acme-sheet-backdrop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "acme-sheet",
+    role: "dialog",
+    "aria-labelledby": title ? titleId : undefined
+  }, panel));
+  return /*#__PURE__*/React.createElement("dialog", {
+    className: "acme-sheet",
+    "aria-labelledby": title ? titleId : undefined,
+    ref: ref
+  }, panel);
+}
+Object.assign(__ds_scope, { Sheet });
+})(); } catch (e) { __ds_ns.__errors.push({ path: "components/overlay/Sheet.jsx", error: String((e && e.message) || e) }); }
 
 __ds_ns.Button = __ds_scope.Button;
 __ds_ns.Wordmark = __ds_scope.Wordmark;
@@ -581,6 +871,7 @@ __ds_ns.Alert = __ds_scope.Alert;
 __ds_ns.Badge = __ds_scope.Badge;
 __ds_ns.Card = __ds_scope.Card;
 __ds_ns.Table = __ds_scope.Table;
+__ds_ns.List = __ds_scope.List;
 __ds_ns.Choice = __ds_scope.Choice;
 __ds_ns.Field = __ds_scope.Field;
 __ds_ns.Input = __ds_scope.Input;
@@ -590,6 +881,8 @@ __ds_ns.Textarea = __ds_scope.Textarea;
 __ds_ns.Breadcrumbs = __ds_scope.Breadcrumbs;
 __ds_ns.Tabs = __ds_scope.Tabs;
 __ds_ns.Topbar = __ds_scope.Topbar;
+__ds_ns.Tabbar = __ds_scope.Tabbar;
 __ds_ns.Modal = __ds_scope.Modal;
+__ds_ns.Sheet = __ds_scope.Sheet;
 
 })();

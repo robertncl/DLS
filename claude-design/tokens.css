@@ -1,4 +1,4 @@
-/* ACME Design System — generated from tokens.json by compile-tokens.py */
+/* ACME Design System — generated from tokens.json */
 :root, [data-theme="light"] {
   --acme-gray-0: #FFFFFF;
   --acme-gray-50: #F8F9FA;
@@ -100,11 +100,16 @@
   --acme-space-16: 4rem;
   --acme-space-20: 5rem;
   --acme-space-24: 6rem;
+  --acme-gutter: 1rem;
   --acme-radius-sm: 4px;
   --acme-radius-md: 6px;
   --acme-radius-lg: 10px;
   --acme-radius-xl: 12px;
   --acme-radius-full: 999px;
+  --acme-control-sm: 2rem;
+  --acme-control-md: 2.5rem;
+  --acme-control-lg: 3rem;
+  --acme-touch-target: 2.75rem;
   --font-sans: "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   --font-display: "Inter", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
