@@ -49,7 +49,7 @@ borrow one for the other.
 
 Success is Green, warning is Amber, danger is Red and info is Blue. That makes
 status scannable at a glance. Hue is never the only cue (WCAG 1.4.1): every
-badge and alert carries its status word, and alerts carry a leading icon.
+status badge and alert carries its status word and a leading icon.
 
 ## Primitive scales
 
@@ -148,11 +148,13 @@ dark ground. These pins are checked too.
    else that is clickable is.
 4. **Editorial red stays editorial.** `--acme-color-accent` is for deck and
    report typography, never for UI controls or status.
-5. **Status never relies on hue alone.** Badges carry the status word. Alerts
-   carry an icon and a title (WCAG 1.4.1).
+5. **Status never relies on hue alone.** Badges carry an icon and the status
+   word. Alerts carry an icon and a title (WCAG 1.4.1).
 6. **Soft pairs stay together.** A `*-soft` background takes only its matching
    `*-soft-text` and `*-border`.
-7. **Focus is Blue** at `--acme-color-focus`, never restyled per component.
+7. **Focus is Blue** at `--acme-color-focus`, never restyled per component. The
+   ring sits 2 px outside the control. List rows and tab bar items run edge to
+   edge, so theirs is drawn inside.
 8. **Don't hardcode hex values** in product code. If a semantic token is
    missing, add one.
 

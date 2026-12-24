@@ -1,4 +1,4 @@
-# ACME Corp Design Language (v6.0.0)
+# ACME Corp Design Language (v6.0.1)
 
 The design language system for **ACME Corp** — a fictional industrial-catalog
 company ("Everything you need. Instantly."). This repo exists as a realistic
@@ -53,7 +53,7 @@ webfonts, light theme) and starts with a `@dsCard` marker naming its card,
 group, and viewport — the shape design tools like Claude Design expect:
 
 ```html
-<!-- @dsCard name="Buttons" group="Components" subtitle="…" width="880" height="520" -->
+<!-- @dsCard name="Buttons" group="Components" subtitle="…" width="880" height="580" -->
 ```
 
 After editing `tokens/acme.css` or anything in `previews/src/`, rebuild:
@@ -80,7 +80,7 @@ Never edit `previews/*.html` directly — the build overwrites them.
 6. All text meets WCAG AA and control boundaries meet 1.4.11 — the palette is
    verified by [scripts/check-contrast.py](scripts/check-contrast.py); run it
    after any token change (see [foundations/color.md](foundations/color.md)).
-7. Status never relies on hue alone: badges name the status, alerts carry an
+7. Status never relies on hue alone: badges carry an icon and a word, alerts an
    icon and a title. Focus rings are Blue, never restyled per component.
 8. On touch nothing tappable is smaller than 44×44 px, and navigation always
    pairs an icon with a label.

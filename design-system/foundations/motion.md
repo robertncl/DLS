@@ -27,10 +27,13 @@ deforming.
 2. Entrances ease **out** (fast start, soft landing). Exits are faster than
    entrances — leaving should cost less than arriving.
 3. Nothing bounces, springs, or wobbles; nothing loops except progress
-   indicators.
+   indicators. The one built in is the busy button's spinner: linear, one turn
+   every 800 ms.
 4. Distance is small: enter/exit translations of 4–8 px, scale from 0.98, not
    from 0.
 5. No motion on initial page load; content appears, it doesn't parade in.
 6. **`prefers-reduced-motion` is honored globally** — `acme.css` collapses all
    durations to ~0 under it. Any bespoke animation must survive that collapse
-   (i.e., end states must be correct without the animation).
+   (i.e., end states must be correct without the animation). Declare loops
+   inside `@media (prefers-reduced-motion: no-preference)`: collapsed to ~0, a
+   loop flickers instead of stopping.

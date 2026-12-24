@@ -42,6 +42,11 @@ Labels are 14 px / 500 with snug tracking.
 Disabled buttons never show tooltips explaining why — put the reason in
 adjacent help text instead.
 
+- **Busy** (`aria-busy="true"`): the label stays and a spinner joins it, in the
+  icon's place if there is one. The fill doesn't change.
+- **Disabled links:** a link has no `disabled` attribute. Drop its `href` and
+  add `role="link" aria-disabled="true"`; it takes the same recipe.
+
 ## Content
 
 - Verb-first, specific, sentence case: "Delete 12 products", "Track order".
@@ -58,10 +63,11 @@ adjacent help text instead.
 - Real `<button>` elements (or `<a>` for navigation — never a div).
 - Minimum 40 px target; small buttons need 8 px clearance around them.
 - Loading state: keep the label, add `aria-busy="true"`; don't swap the label
-  for a lone spinner.
+  for a lone spinner. Ignore repeat presses in code instead of adding
+  `disabled`, which drops keyboard focus.
 
 ## Don'ts
 
 - Two primary buttons on one view.
 - Danger styling for actions that are merely important.
-- Full-width buttons outside mobile checkout flows.
+- Full-width buttons anywhere but the foot of a compact screen or sheet.

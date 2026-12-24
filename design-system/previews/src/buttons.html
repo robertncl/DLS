@@ -1,4 +1,4 @@
-<!-- @dsCard name="Buttons" group="Components" subtitle="Ink primary / secondary / ghost / danger · 3 sizes" width="880" height="520" -->
+<!-- @dsCard name="Buttons" group="Components" subtitle="Ink primary / secondary / ghost / danger · 3 sizes · busy, disabled" width="880" height="580" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -38,12 +38,19 @@ body { padding: var(--acme-space-6); }
     <button class="acme-btn acme-btn--primary">Ship it
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10m0 0-4-4m4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button class="acme-btn acme-btn--secondary" aria-label="Search catalog">
+    <button class="acme-btn acme-btn--secondary acme-btn--icon" aria-label="Search catalog">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     </button>
   </div>
 
-  <p class="spec">Disabled — 45% opacity; reason goes in adjacent help text, not a tooltip</p>
+  <p class="spec">Busy — aria-busy="true" keeps the label and adds a spinner, in the icon's place if there is one</p>
+  <div class="row">
+    <button class="acme-btn acme-btn--primary" aria-busy="true">Add to order</button>
+    <button class="acme-btn acme-btn--secondary" aria-busy="true">Save draft</button>
+    <button class="acme-btn acme-btn--danger" aria-busy="true">Delete 12 products</button>
+  </div>
+
+  <p class="spec">Disabled — surface fill, hairline edge, subtle label, never faded; reason goes in adjacent help text, not a tooltip</p>
   <div class="row">
     <button class="acme-btn acme-btn--primary" disabled>Add to order</button>
     <button class="acme-btn acme-btn--secondary" disabled>Save draft</button>

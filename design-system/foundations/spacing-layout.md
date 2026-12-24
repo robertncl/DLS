@@ -61,13 +61,15 @@ than the viewport.
 
 ## Touch targets
 
-Controls come in two densities, driven by the `--acme-control-*` tokens:
+Controls come in two densities, driven by the `--acme-control-*` and
+`--acme-hit-min` tokens:
 
 | Token | Pointer | Touch |
 | --- | --- | --- |
 | `--acme-control-sm` | 32 px | 44 px |
 | `--acme-control-md` (default) | 40 px | 48 px |
 | `--acme-control-lg` | 48 px | 48 px |
+| `--acme-hit-min` | none | 44 px |
 | `--acme-touch-target` | — | 44 px minimum for anything tappable |
 
 **Pointer density** is the default. Small buttons (32 px) are for dense
@@ -76,7 +78,8 @@ toolbars only and must keep 8 px of surrounding clearance.
 **Touch density** applies automatically on coarse pointers
 (`@media (pointer: coarse)`); add `.acme-touch` to a root element to opt in
 where the media query can't tell (native webviews, previews). Under touch
-density nothing tappable is smaller than 44×44 px, choice and switch rows
-grow to 44 px, and inputs set 16 px text so mobile browsers don't zoom on
-focus. Never hard-code a control height — use the tokens so both densities
-keep working.
+density nothing tappable is smaller than 44×44 px, and inputs set 16 px text so
+mobile browsers don't zoom on focus. Choice and switch rows, tabs, breadcrumbs,
+app bar links and the wordmark link have no control height, so they grow
+through `--acme-hit-min`. Never hard-code a control height — use the tokens so
+both densities keep working.

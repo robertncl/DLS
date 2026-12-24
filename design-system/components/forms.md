@@ -20,6 +20,8 @@ Classes: `.acme-field`, `.acme-label`, `.acme-input`, `.acme-help`,
 - Mark **optional** fields, not required ones (most fields should be
   required).
 - Help text goes below the input in `--acme-color-text-muted`, 12 px.
+- Fields side by side align at the top: help text, an error or a textarea in
+  one never stretches its neighbour.
 
 ## Text inputs & selects
 
@@ -49,6 +51,9 @@ Classes: `.acme-field`, `.acme-label`, `.acme-input`, `.acme-help`,
 - Radios need 2–5 options and a default; more options → use a select.
 - Switch (`.acme-switch`, `role="switch"`) is for settings that take effect
   **immediately**. If a Save button applies the change, use a checkbox.
+- Disabled: the label turns `text-subtle`. A switch also swaps its fill for a
+  recessed track and a grey thumb, on or off. The thumb keeps its side, so the
+  setting can still be read.
 
 ## Accessibility
 
