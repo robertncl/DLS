@@ -17,7 +17,7 @@ settings or line items.
       <span class="acme-list__title">Order #4417</span>
       <span class="acme-list__meta">3 items · Arrives Jul 18</span>
     </span>
-    <span class="acme-badge acme-badge--info">Packing</span>
+    <span class="acme-badge acme-badge--info"><svg class="acme-status-icon" aria-hidden="true">…</svg>Packing</span>
     <svg class="acme-list__chevron" aria-hidden="true">…</svg>
   </a></li>
 </ul>
@@ -36,7 +36,9 @@ settings or line items.
 ## Rules
 
 - A navigating row is a single `<a>`; a row that acts is a single `<button>`.
-  No second tappable control inside a row.
+  They look the same. No second tappable control inside a row.
+- The focus ring is drawn inside the row. Rows run edge to edge, so a ring
+  outside would be cut off.
 - The chevron means "opens a screen". Rows that don't navigate have none.
 - Static rows (line items, read-only facts) are plain `<li>` content with no
   hover fill.

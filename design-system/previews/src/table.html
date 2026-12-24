@@ -1,4 +1,4 @@
-<!-- @dsCard name="Table" group="Components" subtitle="Data table with badges, numeric columns, row action" width="880" height="480" -->
+<!-- @dsCard name="Table" group="Components" subtitle="Data table with selection, badges, numeric columns, row action" width="880" height="480" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,11 +16,12 @@ caption { position: absolute; clip-path: inset(50%); }
 </head>
 <body>
   <p class="spec">.acme-table — sentence-case header band, text left, numbers right (tabular-nums) ·
-  sorted column steps up to ink with an arrow, selected row takes the blue tint</p>
+  sorted column steps up to ink with an arrow, a selected row is checked and tinted blue</p>
   <table class="acme-table">
     <caption class="acme-visually-hidden">Recent orders</caption>
     <thead>
       <tr>
+        <th scope="col" class="acme-table__select"><span class="acme-visually-hidden">Select</span></th>
         <th scope="col" aria-sort="descending">Order <span aria-hidden="true">↓</span></th>
         <th scope="col">Product</th>
         <th scope="col">Status</th>
@@ -31,6 +32,7 @@ caption { position: absolute; clip-path: inset(50%); }
     </thead>
     <tbody>
       <tr aria-selected="true">
+        <td class="acme-table__select"><label class="acme-choice"><input type="checkbox" checked><span class="acme-visually-hidden">Select order #4421</span></label></td>
         <td style="font-family: var(--acme-font-mono);">#4421</td>
         <td>Anvil, 10-ton</td>
         <td><span class="acme-badge acme-badge--success"><svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Shipped</span></td>
@@ -39,6 +41,7 @@ caption { position: absolute; clip-path: inset(50%); }
         <td><button class="acme-btn acme-btn--ghost acme-btn--sm">Track</button></td>
       </tr>
       <tr>
+        <td class="acme-table__select"><label class="acme-choice"><input type="checkbox"><span class="acme-visually-hidden">Select order #4420</span></label></td>
         <td style="font-family: var(--acme-font-mono);">#4420</td>
         <td>Rocket skates</td>
         <td><span class="acme-badge acme-badge--warning"><svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 1 14h14L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.25v3.25M8 11.75h.007" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Backordered</span></td>
@@ -47,6 +50,7 @@ caption { position: absolute; clip-path: inset(50%); }
         <td><button class="acme-btn acme-btn--ghost acme-btn--sm">Track</button></td>
       </tr>
       <tr>
+        <td class="acme-table__select"><label class="acme-choice"><input type="checkbox"><span class="acme-visually-hidden">Select order #4419</span></label></td>
         <td style="font-family: var(--acme-font-mono);">#4419</td>
         <td>Portable hole</td>
         <td><span class="acme-badge acme-badge--success"><svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>Shipped</span></td>
@@ -55,6 +59,7 @@ caption { position: absolute; clip-path: inset(50%); }
         <td><button class="acme-btn acme-btn--ghost acme-btn--sm">Track</button></td>
       </tr>
       <tr>
+        <td class="acme-table__select"><label class="acme-choice"><input type="checkbox"><span class="acme-visually-hidden">Select order #4418</span></label></td>
         <td style="font-family: var(--acme-font-mono);">#4418</td>
         <td>Earthquake pills</td>
         <td><span class="acme-badge acme-badge--danger"><svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Payment failed</span></td>
@@ -63,6 +68,7 @@ caption { position: absolute; clip-path: inset(50%); }
         <td><button class="acme-btn acme-btn--ghost acme-btn--sm">Retry</button></td>
       </tr>
       <tr>
+        <td class="acme-table__select"><label class="acme-choice"><input type="checkbox"><span class="acme-visually-hidden">Select order #4417</span></label></td>
         <td style="font-family: var(--acme-font-mono);">#4417</td>
         <td>Dehydrated boulders</td>
         <td><span class="acme-badge">Draft</span></td>

@@ -8,13 +8,14 @@ Previews: [previews/navigation.html](../previews/navigation.html),
 
 The global bar is **part of the page frame**: full-width, opaque canvas,
 capped by a `--acme-color-border` hairline. It sits at zero elevation — no
-shadow, no float, 56 px tall. The brand anchor is the wordmark itself (the
-Signal Red mark never changes). Layout: wordmark, then primary destinations
-(max 5) beside it, then `.acme-topbar__actions` pushed right (search, account,
-at most one small primary). The current page is ink text on a
-`--acme-color-surface-hover` fill via `aria-current="page"`; hover on the
-other links is the lighter `surface` fill, so position reads stronger than
-hover.
+shadow, no float, 56 px tall at both densities, plus the top safe area. On
+touch, everything tappable in it is at least 44 px tall. The brand anchor is
+the wordmark itself (the Signal Red mark never changes). Layout: wordmark,
+then primary destinations (max 5) beside it, then `.acme-topbar__actions`
+pushed right (search, account, at most one small primary). The current page is
+ink text on a `--acme-color-surface-hover` fill via `aria-current="page"`;
+hover on the other links is the lighter `surface` fill, so position reads
+stronger than hover.
 
 ```html
 <header class="acme-topbar">
@@ -72,6 +73,8 @@ Primary navigation on compact windows: the same destinations as the app bar
   actions.
 - Icons: 24 px grid, 2 px round stroke, `currentColor` (see
   [platforms](../foundations/platforms.md#icons)).
+- The focus ring is drawn inside the item. The bar runs to the window's edges,
+  so a ring outside would be cut off.
 
 ## Tabs — underline tabs
 
@@ -93,10 +96,12 @@ page (that's a link) and never trigger actions (that's a button).
   (`tabindex="-1"` on the rest). Left/Right arrows move between tabs and wrap,
   Home/End jump to the first/last, and moving selects the tab.
 - The first tab is selected by default — never render a tabless state.
+- On touch every tab is at least 44×44 px, however short its label.
 
 ## Breadcrumbs
 
 For hierarchies ≥ 3 levels deep, directly under the app bar. Current page is
 plain text (`aria-current="page"`), ancestors are links, "/" separators are
 decorative (`aria-hidden`). Wrap in `<nav aria-label="Breadcrumb">`. Collapse
-middle levels beyond 4 with an ellipsis.
+middle levels beyond 4 with an ellipsis. On touch each link is at least a
+44×44 px target; the gaps between crumbs stay the same.

@@ -20,6 +20,23 @@ a table, scroll it inside its own `overflow-x: auto` box.
   (`.acme-table__num` on both `th` and `td`).
 - Status columns use [badges](badge.md); row actions use small ghost buttons,
   revealed at rest (not on hover — hover-only actions fail on touch).
+- **Selection column:** comes first, with `.acme-table__select` on both `th`
+  and `td`. The label fills the cell, so the whole cell is the target, and it
+  names the record.
+
+```html
+<th scope="col" class="acme-table__select"><span class="acme-visually-hidden">Select</span></th>
+…
+<tr aria-selected="true">
+  <td class="acme-table__select"><label class="acme-choice">
+    <input type="checkbox" checked>
+    <span class="acme-visually-hidden">Select order #4417</span></label></td>
+  …
+</tr>
+```
+
+A select-all box can replace the header's text; it shows `indeterminate` when
+only some rows are selected.
 
 ## Rules
 

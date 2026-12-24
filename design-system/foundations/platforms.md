@@ -36,8 +36,8 @@ nothing else.
 ## Two densities
 
 Density is a token switch, not a second set of components. Buttons, inputs,
-choices and switches read `--acme-control-sm/md/lg` and `--acme-hit-min`;
-touch density raises those values.
+choices, switches, tabs and navigation links read `--acme-control-sm/md/lg` and
+`--acme-hit-min`; touch density raises those values.
 
 - **Web:** touch density turns on by itself under
   `@media (pointer: coarse)`. A desktop browser on a touch laptop still

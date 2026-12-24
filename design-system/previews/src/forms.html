@@ -68,10 +68,11 @@ legend { font-size: var(--acme-text-sm); font-weight: 600; padding: 0; margin-bl
     </fieldset>
   </div>
 
-  <p class="spec">Switch — settings that apply immediately; otherwise use a checkbox</p>
+  <p class="spec">Switch — settings that apply immediately; otherwise use a checkbox · disabled keeps the thumb on its side</p>
   <div style="display: grid; gap: var(--acme-space-3);">
     <label class="acme-switch"><input type="checkbox" role="switch" checked> Restock alerts</label>
     <label class="acme-switch"><input type="checkbox" role="switch"> Weekly catalog digest</label>
+    <label class="acme-switch"><input type="checkbox" role="switch" checked disabled> Recall notices (always on)</label>
   </div>
 </body>
 </html>

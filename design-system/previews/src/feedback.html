@@ -16,20 +16,20 @@ body { padding: var(--acme-space-6); }
 </style>
 </head>
 <body>
-  <p class="spec">Badges — one hue per status, and the word always names it; icons optional</p>
+  <p class="spec">Badges — one hue per status, the word always names it, and a leading icon repeats it; neutral has none</p>
   <div class="row">
     <span class="acme-badge">Draft</span>
     <span class="acme-badge acme-badge--success">
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Shipped</span>
     <span class="acme-badge acme-badge--warning">
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 1 14h14L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.25v3.25M8 11.75h.007" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 1 14h14L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6.25v3.25M8 11.75h.007" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       Low stock</span>
     <span class="acme-badge acme-badge--danger">
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="m5.8 5.8 4.4 4.4m0-4.4-4.4 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       Payment failed</span>
     <span class="acme-badge acme-badge--info">
-      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.25v4M8 5.25h.007" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg class="acme-status-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.25v4M8 5.25h.007" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       Preorder</span>
   </div>
 
